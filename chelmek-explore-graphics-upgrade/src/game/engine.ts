@@ -1,3 +1,4 @@
+import { WorldModelsManager } from "./models/props";
 import * as THREE from "three";
 import { Timer } from "three/addons/misc/Timer.js";
 import cityJson from "./city.json";
@@ -499,6 +500,15 @@ export async function mountGame(opts: {
   renderer.shadowMap.enabled = false;
   renderer.autoClear = false;
   const pipeline = new DeferredPipeline(renderer);
+  const worldModels = new WorldModelsManager(scene, renderer);
+  const fallbackBuildingMeshes = new Map<number, THREE.Mesh[]>();
+  void worldModels.loadAll(
+    (obj) => pipeline.prepareObject(obj),
+    (idx) => {
+      const meshes = fallbackBuildingMeshes.get(idx);
+      if (meshes) for (const m of meshes) m.visible = false;
+    }
+  );
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xd7c3a4);
@@ -624,6 +634,7 @@ export async function mountGame(opts: {
 
   function blocked(x: number, z: number) {
     if (x < -2050 || x > 2350 || z < -1950 || z > 1950) return true;
+    if (worldModels.isBlocked(x, z, 0.42)) return true;
     polyGrid.query(x, z, 1.2, polyBuf, polySeen);
     for (const poly of polyBuf) if (hitsPoly(x, z, 0.42, poly)) return true;
     waterGrid.query(x, z, 22, waterBuf, waterSeen);
@@ -1434,7 +1445,8 @@ export async function mountGame(opts: {
     sun.position.set(tmpSun.x + 68, 112, tmpSun.z + 46);
     sun.target.position.copy(tmpSun);
     sunDir.copy(sun.position).sub(sun.target.position);
-    pipeline.render(scene, camera, sunDir, camera.position.distanceTo(look), elapsed);
+    worldModels.update(px, pz);
+      pipeline.render(scene, camera, sunDir, camera.position.distanceTo(look), elapsed);
 
     clockAcc += dt;
     if (clockAcc > 0.25) {
@@ -1484,6 +1496,9 @@ export async function mountGame(opts: {
   window.__controlsTest = {
     getYaw: () => yaw,
     getSpeed: () => speed,
+    getPos: () => ({ x: px, z: pz }),
+    setPos: (x: number, y: number, z: number) => { px = x; pz = z; },
+    getModelsStats: () => worldModels.getStats(),
     setKeys: (codes: string[]) => {
       keys.clear();
       for (const code of codes) keys.add(code);
@@ -1509,6 +1524,7 @@ export async function mountGame(opts: {
       view.removeEventListener("pointerdown", onPointer);
       if (audio) void audio.close();
       pipeline.dispose();
+      worldModels.dispose();
       const disposed = new Set<THREE.BufferGeometry>();
       scene.traverse((obj) => {
         const mesh = obj as THREE.Mesh;
