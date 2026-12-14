@@ -1,1 +1,218 @@
-if(!self.define){let e,s={};const n=(n,r)=>(n=new URL(n+".js",r).href,s[n]||new Promise(s=>{if("document"in self){const e=document.createElement("script");e.src=n,e.onload=s,document.head.appendChild(e)}else e=n,importScripts(n),s()}).then(()=>{let e=s[n];if(!e)throw new Error(`Module ${n} didn’t register its module`);return e}));self.define=(r,i)=>{const a=e||("document"in self?document.currentScript.src:"")||location.href;if(s[a])return;let o={};const l=e=>n(e,a),t={module:{uri:a},exports:o,require:l};s[a]=Promise.all(r.map(e=>t[e]||l(e))).then(e=>(i(...e),o))}}define(["./workbox-835c8c05"],function(e){"use strict";self.skipWaiting(),e.clientsClaim(),e.precacheAndRoute([{url:"registerSW.js",revision:"402b66900e731ca748771b6fc5e7a068"},{url:"pwa-maskable-512x512.png",revision:"924aa86956b61e55b58444919edeb608"},{url:"pwa-512x512.png",revision:"5dfacb76bdd452813b0117146a30967f"},{url:"pwa-192x192.png",revision:"f2971d4244134c96ef6c75f4a4a121c9"},{url:"index.html",revision:"a9161c0f10e7e9a61cfd605a4c8b3419"},{url:"icon.svg",revision:"848d6efd102384e9ece166d12e7c7dd5"},{url:"favicon.ico",revision:"9628bbaed1ddffd6ec4ea6230777f80b"},{url:"apple-touch-icon.png",revision:"d70abf8f031f2dbc62a74d4d7357bd3c"},{url:"draco/draco_wasm_wrapper.js",revision:"5900efaec20d6859eb66417fedb1acb4"},{url:"draco/draco_decoder.js",revision:"69b56a1d86b226ea41399f572eccc9ce"},{url:"assets/world-map-data-DNKJVWRp.js",revision:null},{url:"assets/three-extras-CckFTcYd.js",revision:null},{url:"assets/three-core-NqyHJwaY.js",revision:null},{url:"assets/react-vendor-GgLRPc-F.js",revision:null},{url:"assets/index-DwlxFq4P.js",revision:null},{url:"assets/index-DSECVWBG.css",revision:null},{url:"assets/firebase-vendor-CSNYbVjQ.js",revision:null},{url:"assets/chelmekWeapons-_NyEhvKN.js",revision:null},{url:"assets/chelmekTextures-DqkrjkOo.js",revision:null},{url:"assets/chelmekEngine-CMrNx_yh.js",revision:null},{url:"assets/chelmekData-_NQFbWnH.js",revision:null},{url:"assets/ConnectorStudioModal-Bfq4rFS0.js",revision:null},{url:"assets/ChelmekHud-B_-62_TG.js",revision:null},{url:"assets/CharacterPreviewStage-9yxG_TeP.js",revision:null},{url:"assets/models/iron-man/textures/concrete.png",revision:null},{url:"assets/models/iron-man/textures/M-COC_iOS_HERO_Tony_Stark_Iron_Man_Mark_VII_Body_S.png",revision:null},{url:"assets/models/iron-man/textures/M-COC_iOS_HERO_Tony_Stark_Iron_Man_Mark_VII_Body_N.png",revision:null},{url:"assets/models/iron-man/textures/M-COC_iOS_HERO_Tony_Stark_Iron_Man_Mark_VII_Body_E.png",revision:null},{url:"assets/models/iron-man/textures/M-COC_iOS_HERO_Tony_Stark_Iron_Man_Mark_VII_Body_D.png",revision:null},{url:"assets/aistudio/chelmek_szpont_app_icon_512_f3037ab8.png",revision:null},{url:"apple-touch-icon.png",revision:"d70abf8f031f2dbc62a74d4d7357bd3c"},{url:"favicon.ico",revision:"9628bbaed1ddffd6ec4ea6230777f80b"},{url:"pwa-192x192.png",revision:"f2971d4244134c96ef6c75f4a4a121c9"},{url:"pwa-512x512.png",revision:"5dfacb76bdd452813b0117146a30967f"},{url:"pwa-maskable-512x512.png",revision:"924aa86956b61e55b58444919edeb608"},{url:"manifest.webmanifest",revision:"6c6f330984fe6a0111910729fa7d421f"}],{}),e.cleanupOutdatedCaches(),e.registerRoute(new e.NavigationRoute(e.createHandlerBoundToURL("index.html"))),e.registerRoute(/\/assets\/.*\.(?:glb|fbx|jpg|jpeg|png|webp|json)$/i,new e.CacheFirst({cacheName:"chelmek-3d-assets-cache",plugins:[new e.ExpirationPlugin({maxEntries:64,maxAgeSeconds:2592e3}),new e.CacheableResponsePlugin({statuses:[0,200]})]}),"GET"),e.registerRoute(/^https:\/\/fonts\.googleapis\.com\/.*/i,new e.CacheFirst({cacheName:"google-fonts-cache",plugins:[new e.ExpirationPlugin({maxEntries:10,maxAgeSeconds:31536e3}),new e.CacheableResponsePlugin({statuses:[0,200]})]}),"GET"),e.registerRoute(/^https:\/\/fonts\.gstatic\.com\/.*/i,new e.CacheFirst({cacheName:"gstatic-fonts-cache",plugins:[new e.ExpirationPlugin({maxEntries:10,maxAgeSeconds:31536e3}),new e.CacheableResponsePlugin({statuses:[0,200]})]}),"GET")});
+/**
+ * Copyright 2018 Google Inc. All Rights Reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// If the loader is already loaded, just stop.
+if (!self.define) {
+  let registry = {};
+
+  // Used for `eval` and `importScripts` where we can't get script URL by other means.
+  // In both cases, it's safe to use a global var because those functions are synchronous.
+  let nextDefineUri;
+
+  const singleRequire = (uri, parentUri) => {
+    uri = new URL(uri + ".js", parentUri).href;
+    return registry[uri] || (
+      
+        new Promise(resolve => {
+          if ("document" in self) {
+            const script = document.createElement("script");
+            script.src = uri;
+            script.onload = resolve;
+            document.head.appendChild(script);
+          } else {
+            nextDefineUri = uri;
+            importScripts(uri);
+            resolve();
+          }
+        })
+      
+      .then(() => {
+        let promise = registry[uri];
+        if (!promise) {
+          throw new Error(`Module ${uri} didn’t register its module`);
+        }
+        return promise;
+      })
+    );
+  };
+
+  self.define = (depsNames, factory) => {
+    const uri = nextDefineUri || ("document" in self ? document.currentScript.src : "") || location.href;
+    if (registry[uri]) {
+      // Module is already loading or loaded.
+      return;
+    }
+    let exports = {};
+    const require = depUri => singleRequire(depUri, uri);
+    const specialDeps = {
+      module: { uri },
+      exports,
+      require
+    };
+    registry[uri] = Promise.all(depsNames.map(
+      depName => specialDeps[depName] || require(depName)
+    )).then(deps => {
+      factory(...deps);
+      return exports;
+    });
+  };
+}
+define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
+
+  self.skipWaiting();
+  workbox.clientsClaim();
+  /**
+   * The precacheAndRoute() method efficiently caches and responds to
+   * requests for URLs in the manifest.
+   * See https://goo.gl/S9QRab
+   */
+  workbox.precacheAndRoute([{
+    "url": "registerSW.js",
+    "revision": "402b66900e731ca748771b6fc5e7a068"
+  }, {
+    "url": "pwa-maskable-512x512.png",
+    "revision": "924aa86956b61e55b58444919edeb608"
+  }, {
+    "url": "pwa-512x512.png",
+    "revision": "5dfacb76bdd452813b0117146a30967f"
+  }, {
+    "url": "pwa-192x192.png",
+    "revision": "f2971d4244134c96ef6c75f4a4a121c9"
+  }, {
+    "url": "index.html",
+    "revision": "886a4ad9722b0729834a5ac1b9944d62"
+  }, {
+    "url": "icon.svg",
+    "revision": "848d6efd102384e9ece166d12e7c7dd5"
+  }, {
+    "url": "favicon.ico",
+    "revision": "9628bbaed1ddffd6ec4ea6230777f80b"
+  }, {
+    "url": "apple-touch-icon.png",
+    "revision": "d70abf8f031f2dbc62a74d4d7357bd3c"
+  }, {
+    "url": "draco/draco_wasm_wrapper.js",
+    "revision": "5900efaec20d6859eb66417fedb1acb4"
+  }, {
+    "url": "draco/draco_decoder.js",
+    "revision": "69b56a1d86b226ea41399f572eccc9ce"
+  }, {
+    "url": "assets/world-map-data-Deg91p2Q.js",
+    "revision": null
+  }, {
+    "url": "assets/three-extras-RISeWzvT.js",
+    "revision": null
+  }, {
+    "url": "assets/three-core-CtpHVYLo.js",
+    "revision": null
+  }, {
+    "url": "assets/react-vendor-BcfKvM0J.js",
+    "revision": null
+  }, {
+    "url": "assets/index-TQ9RD6MC.css",
+    "revision": null
+  }, {
+    "url": "assets/index-DE6Udjzs.js",
+    "revision": null
+  }, {
+    "url": "assets/firebase-vendor-B6n8hXnX.js",
+    "revision": null
+  }, {
+    "url": "assets/chelmekWeapons-DhNJAZwq.js",
+    "revision": null
+  }, {
+    "url": "assets/chelmekTextures-DT1d0ZWx.js",
+    "revision": null
+  }, {
+    "url": "assets/chelmekEngine-1l5P36Bt.js",
+    "revision": null
+  }, {
+    "url": "assets/chelmekData-2b_Bl3lZ.js",
+    "revision": null
+  }, {
+    "url": "assets/ConnectorStudioModal-CZHci2NU.js",
+    "revision": null
+  }, {
+    "url": "assets/ChelmekHud-BjMU9OPJ.js",
+    "revision": null
+  }, {
+    "url": "assets/CharacterPreviewStage-9emdzrXO.js",
+    "revision": null
+  }, {
+    "url": "assets/models/iron-man/textures/concrete.png",
+    "revision": null
+  }, {
+    "url": "assets/models/iron-man/textures/M-COC_iOS_HERO_Tony_Stark_Iron_Man_Mark_VII_Body_S.png",
+    "revision": null
+  }, {
+    "url": "assets/models/iron-man/textures/M-COC_iOS_HERO_Tony_Stark_Iron_Man_Mark_VII_Body_N.png",
+    "revision": null
+  }, {
+    "url": "assets/models/iron-man/textures/M-COC_iOS_HERO_Tony_Stark_Iron_Man_Mark_VII_Body_E.png",
+    "revision": null
+  }, {
+    "url": "assets/models/iron-man/textures/M-COC_iOS_HERO_Tony_Stark_Iron_Man_Mark_VII_Body_D.png",
+    "revision": null
+  }, {
+    "url": "assets/aistudio/chelmek_szpont_app_icon_512_f3037ab8.png",
+    "revision": null
+  }, {
+    "url": "apple-touch-icon.png",
+    "revision": "d70abf8f031f2dbc62a74d4d7357bd3c"
+  }, {
+    "url": "favicon.ico",
+    "revision": "9628bbaed1ddffd6ec4ea6230777f80b"
+  }, {
+    "url": "pwa-192x192.png",
+    "revision": "f2971d4244134c96ef6c75f4a4a121c9"
+  }, {
+    "url": "pwa-512x512.png",
+    "revision": "5dfacb76bdd452813b0117146a30967f"
+  }, {
+    "url": "pwa-maskable-512x512.png",
+    "revision": "924aa86956b61e55b58444919edeb608"
+  }, {
+    "url": "manifest.webmanifest",
+    "revision": "6c6f330984fe6a0111910729fa7d421f"
+  }], {});
+  workbox.cleanupOutdatedCaches();
+  workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html")));
+  workbox.registerRoute(/\/assets\/.*\.(?:glb|fbx|jpg|jpeg|png|webp|json)$/i, new workbox.CacheFirst({
+    "cacheName": "chelmek-3d-assets-cache",
+    plugins: [new workbox.ExpirationPlugin({
+      maxEntries: 64,
+      maxAgeSeconds: 2592000
+    }), new workbox.CacheableResponsePlugin({
+      statuses: [0, 200]
+    })]
+  }), 'GET');
+  workbox.registerRoute(/^https:\/\/fonts\.googleapis\.com\/.*/i, new workbox.CacheFirst({
+    "cacheName": "google-fonts-cache",
+    plugins: [new workbox.ExpirationPlugin({
+      maxEntries: 10,
+      maxAgeSeconds: 31536000
+    }), new workbox.CacheableResponsePlugin({
+      statuses: [0, 200]
+    })]
+  }), 'GET');
+  workbox.registerRoute(/^https:\/\/fonts\.gstatic\.com\/.*/i, new workbox.CacheFirst({
+    "cacheName": "gstatic-fonts-cache",
+    plugins: [new workbox.ExpirationPlugin({
+      maxEntries: 10,
+      maxAgeSeconds: 31536000
+    }), new workbox.CacheableResponsePlugin({
+      statuses: [0, 200]
+    })]
+  }), 'GET');
+
+}));
