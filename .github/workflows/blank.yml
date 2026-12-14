@@ -1,4 +1,4 @@
-name: Auto-Fix Repository & Deploy Game
+name: Deploy Chełmek EXPLORE 3D to GitHub Pages
 
 on:
   push:
@@ -11,11 +11,14 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "autofix-and-pages"
+  group: "pages"
   cancel-in-progress: true
 
 jobs:
-  fix-and-deploy:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -29,92 +32,34 @@ jobs:
         with:
           node-version: 20
 
-      - name: Unpack ZIP to root & clean misplaced files in .github/workflows
-        run: |
-          set -euo pipefail
-          CHANGED=0
-
-          # 1. Rozpakuj chelmek-explore-graphics-upgrade.zip do katalogu głównego /
-          if [ -f "chelmek-explore-graphics-upgrade.zip" ]; then
-            mkdir -p /tmp/unpacked
-            unzip -q -o chelmek-explore-graphics-upgrade.zip -d /tmp/unpacked
-            ROOT_HTML=$(find /tmp/unpacked -name "index.html" | head -n 1 || true)
-            if [ -n "$ROOT_HTML" ]; then
-              SRC_DIR=$(dirname "$ROOT_HTML")
-              # Jeśli index.html był w podkatalogu public/, kopiujemy nadrzędny katalog projektu
-              if [ "$(basename "$SRC_DIR")" = "public" ]; then
-                SRC_DIR=$(dirname "$SRC_DIR")
-              fi
-              cp -rf "$SRC_DIR"/. .
-            else
-              cp -rf /tmp/unpacked/. .
-            fi
-            git rm -f --ignore-unmatch chelmek-explore-graphics-upgrade.zip grok-workspace.zip
-            CHANGED=1
-          fi
-
-          # 2. Usuń pliki omyłkowo wgrane do .github/workflows/
-          for f in .node_modules.lock .prettierrc AGENTS.md eslint.config.mjs grok-workspace.zip package-lock.json package.json startup.sh tsconfig.json vercel.json vite.config.ts; do
-            if [ -f ".github/workflows/$f" ]; then
-              git rm -f --ignore-unmatch ".github/workflows/$f"
-              CHANGED=1
-            fi
-          done
-
-          # 3. Utwórz poprawny vercel.json w katalogu głównym /
-          if [ ! -f "vercel.json" ]; then
-            if [ -f "package.json" ]; then
-              cat > vercel.json << 'EOF'
-          {
-            "installCommand": "npm install",
-            "buildCommand": "npm run build",
-            "outputDirectory": "dist"
-          }
-          EOF
-            elif [ -d "public" ] && [ -f "public/index.html" ]; then
-              cat > vercel.json << 'EOF'
-          {
-            "buildCommand": "",
-            "outputDirectory": "public"
-          }
-          EOF
-            else
-              cat > vercel.json << 'EOF'
-          {
-            "buildCommand": "",
-            "outputDirectory": "."
-          }
-          EOF
-            fi
-            CHANGED=1
-          fi
-
-          # 4. Zapisz i wypchnij naprawioną strukturę z powrotem na gałąź main
-          if [ "$CHANGED" -eq 1 ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
-            git diff --cached --quiet || (git commit -s -m "fix: unpack game files to root and clean .github/workflows" && git push origin HEAD:main)
-          fi
-
       - name: Prepare dist folder for GitHub Pages
         run: |
-          rm -rf dist
-          if [ -f "package.json" ] && grep -q '"build"' package.json; then
-            npm install
+          set -euo pipefail
+          # 1. Jeśli folder dist/ już istnieje i zawiera index.html, użyj go
+          if [ -f "dist/index.html" ]; then
+            echo "Using existing pre-built dist folder."
+          elif [ -d "chelmek-explore-graphics-upgrade" ] && [ -f "chelmek-explore-graphics-upgrade/package.json" ]; then
+            echo "Building from chelmek-explore-graphics-upgrade..."
+            cd chelmek-explore-graphics-upgrade
+            npm ci || npm install
             npm run build
-            if [ ! -d "dist" ] && [ -d "public" ]; then
-              cp -r public dist
-            fi
-          elif [ -d "public" ] && [ -f "public/index.html" ]; then
-            cp -r public dist
-          else
+            cd ..
             mkdir -p dist
-            cp -r index.html *.js *.css *.json *.webp *.png *.svg dist/ 2>/dev/null || true
+            cp -r chelmek-explore-graphics-upgrade/.vercel/output/static/* dist/ 2>/dev/null || true
+          elif [ -f "package.json" ]; then
+            npm ci || npm install
+            npm run build
           fi
+
+          # 2. Upewnij się, że .nojekyll i 404.html istnieją
+          touch dist/.nojekyll
+          cp dist/index.html dist/404.html 2>/dev/null || true
+          ls -la dist/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
