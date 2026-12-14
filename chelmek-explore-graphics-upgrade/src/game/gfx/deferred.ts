@@ -784,7 +784,16 @@ export class DeferredPipeline {
     return `G-buffer · CSM×${this.cascades} · DoF · volumetric · ${vrs}`;
   }
 
-  render(scene: THREE.Scene, camera: THREE.PerspectiveCamera, sunDir: THREE.Vector3, focus: number, time: number) {
+  public prepareObject(obj: THREE.Object3D) {
+    obj.traverse((child: any) => {
+      if (child.isMesh) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+      }
+    });
+  }
+
+    render(scene: THREE.Scene, camera: THREE.PerspectiveCamera, sunDir: THREE.Vector3, focus: number, time: number) {
     if (this.failed) {
       this.renderer.setRenderTarget(null);
       this.renderer.render(scene, camera);
