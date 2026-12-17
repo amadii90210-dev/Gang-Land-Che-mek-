@@ -90,7 +90,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "f2971d4244134c96ef6c75f4a4a121c9"
   }, {
     "url": "index.html",
-    "revision": "886a4ad9722b0729834a5ac1b9944d62"
+    "revision": "caf3aa11e439a63d9fe2965b2c0be6db"
   }, {
     "url": "icon.svg",
     "revision": "848d6efd102384e9ece166d12e7c7dd5"
@@ -110,7 +110,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "assets/world-map-data-Deg91p2Q.js",
     "revision": null
   }, {
-    "url": "assets/three-extras-RISeWzvT.js",
+    "url": "assets/three-extras-AHY7KpMl.js",
     "revision": null
   }, {
     "url": "assets/three-core-CtpHVYLo.js",
@@ -119,34 +119,34 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "assets/react-vendor-BcfKvM0J.js",
     "revision": null
   }, {
-    "url": "assets/index-TQ9RD6MC.css",
+    "url": "assets/index-DoAJ5-YJ.js",
     "revision": null
   }, {
-    "url": "assets/index-DE6Udjzs.js",
+    "url": "assets/index-D-HHLWKM.css",
     "revision": null
   }, {
     "url": "assets/firebase-vendor-B6n8hXnX.js",
     "revision": null
   }, {
-    "url": "assets/chelmekWeapons-DhNJAZwq.js",
+    "url": "assets/chelmekTextures-B8l1oqgq.js",
     "revision": null
   }, {
-    "url": "assets/chelmekTextures-DT1d0ZWx.js",
+    "url": "assets/chelmekPowers-C4loVu4h.js",
     "revision": null
   }, {
-    "url": "assets/chelmekEngine-1l5P36Bt.js",
+    "url": "assets/chelmekEngine-BnsjoO4I.js",
     "revision": null
   }, {
     "url": "assets/chelmekData-2b_Bl3lZ.js",
     "revision": null
   }, {
-    "url": "assets/ConnectorStudioModal-CZHci2NU.js",
+    "url": "assets/ConnectorStudioModal-DR8YMPBu.js",
     "revision": null
   }, {
-    "url": "assets/ChelmekHud-BjMU9OPJ.js",
+    "url": "assets/ChelmekHud-Bqs4keeK.js",
     "revision": null
   }, {
-    "url": "assets/CharacterPreviewStage-9emdzrXO.js",
+    "url": "assets/CharacterPreviewStage-BcuSh2Ck.js",
     "revision": null
   }, {
     "url": "assets/models/iron-man/textures/concrete.png",
