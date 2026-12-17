@@ -8,14 +8,9 @@
 
 ---
 
-## 🎮 ZAGRAJ W GRĘ TERAZ (KLIKNIJ LINK PONIŻEJ)
+## Demo / Live version
 
 > ### 🔗 **[Zagraj online na GitHub Pages (Oficjalny Link)](https://amadii90210-dev.github.io/Miasto-Che-mek-/)**
->
-> **Alternatywne serwery i mirrory:**
-> - 🚀 **Mirror Produkcyjny Vercel:** [https://miasto-che-mek.vercel.app](https://miasto-che-mek.vercel.app)
-> - ⚡ **Podgląd Live Cloud Run:** [https://ais-pre-xru4yk3hzegjjzekyzvmp4-562457286830.europe-west2.run.app](https://ais-pre-xru4yk3hzegjjzekyzvmp4-562457286830.europe-west2.run.app)
-
 ---
 
 ## 📖 O projekcie
