@@ -21,7 +21,15 @@ Publiczną stronę sprawdzono w Chromium na desktopie 1365×768 i telefonie 390�
 
 Na ekranie wyboru Iron Mana znaleziono defekt układu: przycisk „Rozpocznij grę” znajdował się poza widoczną częścią panelu przy wysokości 768 px, a ruchome okno podglądu YouTube zasłaniało miejsce, do którego przewijał się przycisk. Readable CSS hotfix w `dist/assets/chelmek-layout-fix.css` ukrywa opcjonalny overlay, gdy widoczny jest przycisk startu, i przypina CTA do dołu panelu dla wysokości ekranu do 900 px. Tymczasowy test Chromium wykazał widoczny przycisk i skuteczne kliknięcie na desktopie i telefonie. Hotfix nie zmienia silnika, świata ani modeli.
 
-Uruchomiono także wejście do stanu ładowania świata. Headless Chromium ze SwiftShader przestał odpowiadać podczas inicjalizacji 3D, więc ukończenie pełnej rozgrywki i zachowanie sterowania pozostają niezweryfikowane w tym środowisku. Ten wynik należy opisywać jako ograniczenie smoke testu, a nie rozstrzygający błąd produkcyjny.
+Wcześniejszy test headless ze SwiftShader zatrzymał się podczas inicjalizacji 3D. W kolejnym lokalnym preview udało się wejść jako gość (z tymczasowo emulowaną odpowiedzią auth), załadować HUD świata i rozpocząć rozgrywkę. Następnie przeglądarka zgłosiła utratę kontekstu WebGL i pokazała pustą scenę. Nie utworzono konta ani zapisu backendowego; zachowanie wizualne świata po hotfixie nadal wymaga testu na urządzeniu z akceleracją GPU.
+
+## Zgłoszone wady geometrii — hotfix artefaktu
+
+Analiza `dist/` wskazała trzy konkretne tropy: generator chodników nie stosował tego samego miteru co generator jezdni; quady zebr pobierały jedną wysokość ze środka, przez co mogły być zasłaniane na nierównym terenie; 42 linie `footway= crossing` były pomijane, a 7 z nich nie miało punktu zebry w promieniu używanym przez renderer. Loader pojazdów upraszczał siatki przy limitach 7 500/22 000 trójkątów łącznych i 1 600/4 800 na siatkę (z osobnymi limitami kół), co mogło szczególnie pogarszać modele w profilu niskiej jakości.
+
+Dodano [`scripts/apply_final_artifact_hotfixes.py`](scripts/apply_final_artifact_hotfixes.py), który dla dokładnie tego buildu: wyrównuje offset chodnika z miterem jezdni, próbuje wysokości czterech narożników zebry z terenu, dodaje 7 centrów przejść w jednoznacznych przecięciach z drogami i zwiększa budżet geometrii pojazdów. Końcowe limity to 14 000/36 000 trójkątów łącznie, 4 000/10 000 na siatkę i 600/1 400 dla kół (profil niski/standardowy). Skrypt odmawia działania, gdy zmieni się oczekiwany minifikowany fragment lub kształt danych; aktualizuje też rewizje Workbox. Nie zmienia to statusu źródeł — łatka działa wyłącznie na skompilowanym artefakcie `dist/` i nie jest odzyskanym kodem źródłowym.
+
+Sprawdzenia po zmianie: skrypt jest idempotentny; `node --check` i `scripts/validate_pages_dist.py` przechodzą; dane mają nadal 42 linie przejść i 77 punktów `crossing`, a rewizje Workbox są zgodne z MD5. Pełnego wyglądu 3D po poprawce nie potwierdzono z powodu utraty WebGL w przeglądarce testowej.
 
 ## GitHub Pages — reguła ochronna
 

@@ -14,9 +14,11 @@ Repozytorium i dostarczone archiwum nie zawierały czytelnych oryginalnych źró
 
 Czytelna poprawka układu ekranu wyboru postaci znajduje się w [`dist/assets/chelmek-layout-fix.css`](dist/assets/chelmek-layout-fix.css) i jest dołączona z `dist/index.html`. Utrzymuje przycisk rozpoczęcia gry w zasięgu na niskich viewportach oraz zapobiega zasłanianiu go przez opcjonalne okno YouTube. Service worker uwzględnia plik w precache, a walidator porównuje jego rewizję z zawartością.
 
+W odpowiedzi na zgłoszenie geometrii dodano kontrolowany hotfix do produkcyjnego `dist/`: korektę miterów chodników, dopasowanie wysokości przejść do terenu, siedem brakujących punktów zebr wyliczonych z przecięć linii OSM z jezdniami oraz łagodniejsze limity upraszczania modeli pojazdów. Odtwarza go [`scripts/apply_final_artifact_hotfixes.py`](scripts/apply_final_artifact_hotfixes.py); skrypt ma asercje dla konkretnego buildu i aktualizuje rewizje Workbox. To nadal zmiana skompilowanego artefaktu, nie odzyskane ani nowe źródła gry. Po odzyskaniu oryginalnego projektu należy przenieść poprawki do źródeł i wykonać normalny build.
+
 ## Publikacja
 
-GitHub Actions publikuje wyłącznie sprawdzony katalog `dist/`. Przed uploadem workflow weryfikuje pliki referencjonowane przez `dist/index.html`, główne bundle, zgodność rewizji Workbox, `.nojekyll` i lustrzany `404.html`. Jeśli brakuje `dist/index.html`, workflow kończy się błędem zamiast publikować inny wariant gry. Kontrolę można wykonać lokalnie:
+GitHub Actions publikuje wyłącznie sprawdzony katalog `dist/`. Przed uploadem workflow weryfikuje pliki referencjonowane przez `dist/index.html`, hotfixy silnika i mapy, rewizje Workbox, `.nojekyll` i lustrzany `404.html`. Jeśli brakuje `dist/index.html`, workflow kończy się błędem zamiast publikować inny wariant gry. Kontrolę można wykonać lokalnie:
 
 ```bash
 python3 scripts/validate_pages_dist.py
@@ -29,7 +31,8 @@ Nie ma skryptu `npm run build`, ponieważ oryginalny projekt źródłowy i jego 
 - Sprawdzono bramkę 18+ i ekran wejściowy w widokach 1365×768 oraz 390×844.
 - Otworzono wybór Iron Mana. Wykryto, że na niskich ekranach przycisk startu wypadał poza widoczną część panelu, a podgląd YouTube go przykrywał. Poprawkę CSS sprawdzono w Chromium: CTA stało się widoczne i kliknięcie uruchamiało ekran ładowania zarówno na desktopie, jak i telefonie.
 - Ścieżki logowania nie testowano. Szybki start użyty w smoke teście na `github.io` korzystał z emulowanego lokalnie flow; nie utworzono konta ani nie testowano backendu.
-- Rozpoczęto ładowanie świata 3D, ale pełnego wejścia do rozgrywki nie udało się wiarygodnie potwierdzić w środowisku headless ze SwiftShader: renderer przestał odpowiadać podczas inicjalizacji. To ograniczenie testu środowiskowego, nie potwierdzenie awarii na urządzeniu z akceleracją GPU.
+- Lokalny preview z tym hotfixem przeszedł ekran wejściowy i wybór Neo, po czym załadował HUD świata oraz wskazał pobliski pojazd BMW M3 F80. W przeglądarce testowej nastąpiła utrata kontekstu WebGL, więc obraz 3D i poprawność geometrii po zmianie nie mogły zostać ocenione wizualnie. Test auth użył wyłącznie tymczasowej odpowiedzi w przeglądarce; nie utworzono konta ani danych backendowych.
+- `node --check dist/assets/chelmekEngine-BnsjoO4I.js` oraz `python3 scripts/validate_pages_dist.py` przechodzą. Pełna walidacja świata na urządzeniu z akceleracją GPU nadal jest potrzebna.
 
 ## Utrzymanie
 

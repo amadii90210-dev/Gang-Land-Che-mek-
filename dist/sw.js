@@ -108,7 +108,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "69b56a1d86b226ea41399f572eccc9ce"
   }, {
     "url": "assets/world-map-data-Deg91p2Q.js",
-    "revision": null
+    "revision": "0e50a97744ad9573638ae034d5db3535"
   }, {
     "url": "assets/three-extras-AHY7KpMl.js",
     "revision": null
@@ -138,7 +138,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": null
   }, {
     "url": "assets/chelmekEngine-BnsjoO4I.js",
-    "revision": null
+    "revision": "2170d0ee7d4f87e5423ed133be95a6ad"
   }, {
     "url": "assets/chelmekData-2b_Bl3lZ.js",
     "revision": null
