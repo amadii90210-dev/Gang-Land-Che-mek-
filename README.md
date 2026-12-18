@@ -42,7 +42,7 @@ Wersja serwerowa jest świadomie pamięciowa — restart procesu resetuje stan. 
 
 Do selektora postaci dodano **Dress Cox** — dorosłego, fikcyjnego kulturystę o przesadnie umięśnionej sylwetce, w ciemnych spodniach dresowych z trzema białymi paskami i białych adidasach, bez koszulki. Karta wykorzystuje dedykowany portret i opisuje go jako postać nastawioną na siłę oraz odporność. Asset znajduje się w `dist/assets/dress-cox-avatar.png`.
 
-Do selektora dodano również **Kaptura** — dorosłego, fikcyjnego, szczupłego i zgarbionego dealera w kapturze. Jego wyposażeniem jest teleskopowa pałka: w stanie spoczynku złożona, a po aktywacji umiejętności rozsuwana na krótki, fikcyjny atak obezwładniający. Portret znajduje się w `dist/assets/kaptur-avatar.png`.
+Do selektora dodano również **Wariacika** — dorosłego, fikcyjnego, szczupłego i zgarbionego dealera w kapturze, znanego jako Wariacik. Jego wyposażeniem jest teleskopowa pałka: w stanie spoczynku złożona, a po aktywacji umiejętności rozsuwana na krótki, fikcyjny atak obezwładniający. Portret Wariacika znajduje się w `dist/assets/kaptur-avatar.png`.
 
 GitHub Actions publikuje wyłącznie sprawdzony katalog `dist/`. Przed uploadem workflow weryfikuje pliki referencjonowane przez `dist/index.html`, hotfixy silnika i mapy, rewizje Workbox, `.nojekyll` i lustrzany `404.html`. Jeśli brakuje `dist/index.html`, workflow kończy się błędem zamiast publikować inny wariant gry. Kontrolę można wykonać lokalnie:
 
