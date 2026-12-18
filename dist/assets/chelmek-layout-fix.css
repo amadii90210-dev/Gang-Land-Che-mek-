@@ -1,0 +1,31 @@
+/*
+ * Small, documented UI repair for the final production bundle.
+ * The original React/CSS sources for this build were not present in the archive.
+ * Keep the action button reachable on short screens and prevent the optional
+ * YouTube preview from covering it while a character can be started.
+ */
+@media (max-height: 900px) {
+  @supports selector(body:has([data-testid="start-game-btn"])) {
+    body:has([data-testid="start-game-btn"])
+      div[class*="fixed"][class*="bottom-3"][class*="right-3"]:has(iframe[title*="Theme Song"]) {
+      display: none !important;
+    }
+
+    body:has([data-testid="start-game-btn"])
+      aside:has([data-testid="start-game-btn"]) {
+      position: relative !important;
+      padding-bottom: 104px !important;
+    }
+
+    body:has([data-testid="start-game-btn"])
+      aside > div:has(> [data-testid="start-game-btn"]) {
+      position: absolute !important;
+      inset-inline: 20px !important;
+      bottom: 16px !important;
+      z-index: 5 !important;
+      padding-top: 12px !important;
+      border-top: 1px solid #2b323b !important;
+      background: #13171c !important;
+    }
+  }
+}

@@ -90,7 +90,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "f2971d4244134c96ef6c75f4a4a121c9"
   }, {
     "url": "index.html",
-    "revision": "caf3aa11e439a63d9fe2965b2c0be6db"
+    "revision": "aae0fde8355fd64641897a0b97fefed8"
   }, {
     "url": "icon.svg",
     "revision": "848d6efd102384e9ece166d12e7c7dd5"
@@ -124,6 +124,9 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
   }, {
     "url": "assets/index-D-HHLWKM.css",
     "revision": null
+  }, {
+    "url": "assets/chelmek-layout-fix.css",
+    "revision": "b2189518fdef5aef73d45aa43b7182ff"
   }, {
     "url": "assets/firebase-vendor-B6n8hXnX.js",
     "revision": null
