@@ -89,8 +89,11 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "pwa-192x192.png",
     "revision": "f2971d4244134c96ef6c75f4a4a121c9"
   }, {
+    "url": "assets/tex_brick_facade_1796678363207-DA8r6q_i.jpg",
+    "revision": "15c264a90ee3e3f11b3d8112146dcc20"
+  }, {
     "url": "index.html",
-    "revision": "aae0fde8355fd64641897a0b97fefed8"
+    "revision": "4cffe1b593874a1e5d859181fb731722"
   }, {
     "url": "icon.svg",
     "revision": "848d6efd102384e9ece166d12e7c7dd5"

@@ -20,6 +20,12 @@ W tym samym skrypcie dodano model 3D komina w lokalizacji Kolonii Fabrycznej Bat
 
 ## Publikacja
 
+## Mechanika lokalnych gangów
+
+Do artefaktu `dist/` dodano samodzielny moduł rozgrywki `dist/assets/gang-system.js` oraz jego warstwę wizualną. Panel otwiera się przyciskiem **GANGI** w prawym dolnym rogu na telefonie lub klawiszem `G` na klawiaturze. Gracz może wybierać cztery rejony Chełmka, wykonywać lokalne zadania, podnosić reputację i gotówkę, zwiększać ekipę oraz przejmować terytoria. Postęp jest zapisywany lokalnie w `localStorage`; przycisk „Resetuj postęp lokalny” zeruje wyłącznie ten zapis na bieżącym urządzeniu.
+
+Mechanika jest celowo inspirowana pętlą wpływów terytorialnych znaną z gier open-world, ale ma własne nazwy, dane i implementację. Ponieważ repozytorium nie zawiera odzyskanych źródeł aplikacji, moduł został dołączony jako izolowana warstwa nad zweryfikowanym buildem Three.js — bez ingerencji w istniejący silnik świata 3D.
+
 GitHub Actions publikuje wyłącznie sprawdzony katalog `dist/`. Przed uploadem workflow weryfikuje pliki referencjonowane przez `dist/index.html`, hotfixy silnika i mapy, rewizje Workbox, `.nojekyll` i lustrzany `404.html`. Jeśli brakuje `dist/index.html`, workflow kończy się błędem zamiast publikować inny wariant gry. Kontrolę można wykonać lokalnie:
 
 ```bash
