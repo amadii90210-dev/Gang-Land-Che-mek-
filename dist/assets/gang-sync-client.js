@@ -1,0 +1,13 @@
+(() => {
+  'use strict';
+  const configured = window.CHELMekGangServerUrl || window.CHELMEK_GANG_SERVER_URL || '';
+  const storageKey = 'chelmek-gang-server-session-v1';
+  let baseUrl = String(configured).replace(/\/$/, '');
+  let token = localStorage.getItem(storageKey) || '';
+  let stream;
+  const emit = (type, detail) => window.dispatchEvent(new CustomEvent(`chelmek:${type}`, { detail }));
+  const request = async (path, options = {}) => { const response = await fetch(`${baseUrl}${path}`, { ...options, headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}), ...(options.headers || {}) } }); const body = await response.json().catch(() => ({})); if (!response.ok) throw new Error(body.detail || body.title || `HTTP ${response.status}`); return body.data ?? body; };
+  const connect = async ({ displayName = 'Gracz', crewName = '' } = {}) => { if (!baseUrl) throw new Error('CHELMEK_GANG_SERVER_URL is not configured'); const session = await request('/api/v1/players', { method: 'POST', body: JSON.stringify({ displayName, crewName }) }); token = session.token; localStorage.setItem(storageKey, token); emit('gang-server-connected', session); await subscribe(); return session; };
+  const subscribe = async () => { if (!token || !baseUrl) return; stream?.close(); stream = new EventSource(`${baseUrl}/api/v1/gang-wars/events/stream?token=${encodeURIComponent(token)}`); stream.addEventListener('war.started', (event) => emit('gang-war-started', JSON.parse(event.data))); stream.addEventListener('war.defended', (event) => emit('gang-war-defended', JSON.parse(event.data))); stream.addEventListener('war.territory_captured', (event) => emit('gang-territory-captured', JSON.parse(event.data))); stream.onerror = () => emit('gang-server-disconnected', {}); };
+  window.ChelmekGangSync = { isConfigured: () => Boolean(baseUrl), configure: (url) => { baseUrl = String(url || '').replace(/\/$/, ''); }, connect, joinCrew: (crewId) => request(`/api/v1/gang-wars/crews/${encodeURIComponent(crewId)}/members`, { method: 'POST', body: JSON.stringify({}) }), getState: () => request('/api/v1/gang-wars/state'), attack: (territoryId, strength = 10, clientActionId = crypto.randomUUID()) => request(`/api/v1/gang-wars/territories/${encodeURIComponent(territoryId)}/attacks`, { method: 'POST', body: JSON.stringify({ strength, clientActionId }) }), defend: (warId, strength = 10) => request(`/api/v1/gang-wars/wars/${encodeURIComponent(warId)}/defenses`, { method: 'POST', body: JSON.stringify({ strength }) }), disconnect: () => { stream?.close(); stream = undefined; } };
+})();

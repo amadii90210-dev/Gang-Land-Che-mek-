@@ -1,0 +1,105 @@
+openapi: 3.1.0
+info:
+  title: Chełmek Gang Wars API
+  version: 1.0.0
+  description: Autorytatywna synchronizacja terytoriów, ataków i obrony w trybie multiplayer.
+servers:
+  - url: http://localhost:8787
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      security: []
+      summary: Health check
+      responses:
+        '200':
+          description: Serwer działa
+          content: { application/json: { schema: { $ref: '#/components/schemas/Health' } } }
+  /api/v1/players:
+    post:
+      security: []
+      summary: Tworzy sesję gracza
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/JoinRequest' } } }
+      responses:
+        '201': { description: Sesja utworzona, content: { application/json: { schema: { $ref: '#/components/schemas/JoinResponse' } } } }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/v1/gang-wars/state:
+    get:
+      summary: Pobiera autorytatywny snapshot świata
+      responses:
+        '200': { description: Snapshot, content: { application/json: { schema: { $ref: '#/components/schemas/StateResponse' } } } }
+  /api/v1/gang-wars/events:
+    get:
+      summary: Pobiera zdarzenia od kursora
+      parameters:
+        - { name: cursor, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        '200': { description: Lista zdarzeń, content: { application/json: { schema: { $ref: '#/components/schemas/EventsResponse' } } } }
+  /api/v1/gang-wars/events/stream:
+    get:
+      summary: Strumień zdarzeń SSE
+      responses:
+        '200': { description: Server-sent events, content: { text/event-stream: { schema: { type: string } } } }
+        '401': { $ref: '#/components/responses/Problem' }
+  /api/v1/gang-wars/crews:
+    post:
+      summary: Tworzy ekipę gracza
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CrewRequest' } } }
+      responses:
+        '201': { description: Ekipa utworzona }
+        '401': { $ref: '#/components/responses/Problem' }
+  /api/v1/gang-wars/crews/{crewId}/members:
+    post:
+      summary: Dołącza gracza do istniejącej ekipy
+      parameters:
+        - { name: crewId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Gracz dołączył do ekipy }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/gang-wars/territories/{territoryId}/attacks:
+    post:
+      summary: Rozpoczyna wojnę o terytorium
+      parameters:
+        - { $ref: '#/components/parameters/TerritoryId' }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ActionRequest' } } }
+      responses:
+        '201': { description: Wojna rozpoczęta }
+        '409': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /api/v1/gang-wars/wars/{warId}/defenses:
+    post:
+      summary: Wzmacnia obronę aktywnej wojny
+      parameters:
+        - { name: warId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ActionRequest' } } }
+      responses:
+        '200': { description: Obrona zaktualizowana }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: player-token }
+  parameters:
+    TerritoryId: { name: territoryId, in: path, required: true, schema: { type: string, enum: [centrum, bata, gor-zow, bobrek] } }
+  schemas:
+    Health: { type: object, required: [ok, service, version], properties: { ok: { type: boolean }, service: { type: string }, version: { type: integer } } }
+    JoinRequest: { type: object, properties: { displayName: { type: string, maxLength: 24 }, crewName: { type: string, maxLength: 32 }, color: { type: string, pattern: '^#[0-9a-fA-F]{6}$' } } }
+    CrewRequest: { type: object, required: [crewName], properties: { crewName: { type: string, minLength: 1, maxLength: 32 }, color: { type: string } } }
+    ActionRequest: { type: object, properties: { strength: { type: integer, minimum: 1, maximum: 100, default: 10 }, clientActionId: { type: string, maxLength: 100 } } }
+    JoinResponse: { type: object, required: [data], properties: { data: { type: object, required: [player, token], properties: { player: { type: object }, token: { type: string }, crew: { type: object, nullable: true } } } } }
+    StateResponse: { type: object, required: [data], properties: { data: { type: object, required: [version, territories, crews, wars], properties: { version: { type: integer }, serverTime: { type: string, format: date-time }, territories: { type: array, items: { type: object } }, crews: { type: array, items: { type: object } }, wars: { type: array, items: { type: object } } } } } }
+    EventsResponse: { type: object, required: [data, nextCursor], properties: { data: { type: array, items: { type: object } }, nextCursor: { type: integer } } }
+    Problem: { type: object, required: [type, title, status, detail], properties: { type: { type: string, format: uri }, title: { type: string }, status: { type: integer }, detail: { type: string } } }
+  responses:
+    Problem: { description: RFC 7807 problem details, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }

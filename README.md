@@ -26,6 +26,18 @@ Do artefaktu `dist/` dodano samodzielny moduł rozgrywki `dist/assets/gang-syste
 
 Mechanika jest celowo inspirowana pętlą wpływów terytorialnych znaną z gier open-world, ale ma własne nazwy, dane i implementację. Misje obejmują patrol wpływów, obronę przed atakiem rywalizującego gangu, eskortę kontaktu i odbicie rejonu. Po zebraniu ekipy odblokowuje się sekcja **Arsenał i garaż** z trzema fikcyjnymi rodzajami broni oraz trzema ulepszeniami pojazdów. Każdy zakup ma koszt w gotówce, wymagany rozmiar ekipy i własny bonus rozgrywki. Przełączniki PvP oraz wojen gangów zapisują wybór gracza, ale faktyczna walka między klientami wymaga jeszcze serwera multiplayer i synchronizacji netcode. Ponieważ repozytorium nie zawiera odzyskanych źródeł aplikacji, moduł został dołączony jako izolowana warstwa nad zweryfikowanym buildem Three.js — bez ingerencji w istniejący silnik świata 3D.
 
+### Synchronizacja multiplayer
+
+Referencyjny serwer znajduje się w [`server/gang-wars-server.mjs`](server/gang-wars-server.mjs), a kontrakt API w [`server/openapi.yaml`](server/openapi.yaml). Uruchomienie nie wymaga zewnętrznych pakietów:
+
+```bash
+node server/gang-wars-server.mjs
+```
+
+Serwer udostępnia wersjonowane API `/api/v1`, autorytatywny snapshot terytoriów, rozpoczęcie ataku, obronę aktywnej wojny, idempotencję przez `clientActionId`, limitowanie żądań i strumień zdarzeń SSE. Klient [`dist/assets/gang-sync-client.js`](dist/assets/gang-sync-client.js) jest dołączony do gry i można go skonfigurować przed startem aplikacji przez `window.CHELMEK_GANG_SERVER_URL = 'https://adres-serwera'`. Bez tej zmiennej gra pozostaje w trybie lokalnym.
+
+Wersja serwerowa jest świadomie pamięciowa — restart procesu resetuje stan. Przed wdrożeniem produkcyjnym należy dodać trwałą bazę danych, prawdziwe uwierzytelnianie graczy, walidację członkostwa w ekipie oraz połączenie TLS.
+
 GitHub Actions publikuje wyłącznie sprawdzony katalog `dist/`. Przed uploadem workflow weryfikuje pliki referencjonowane przez `dist/index.html`, hotfixy silnika i mapy, rewizje Workbox, `.nojekyll` i lustrzany `404.html`. Jeśli brakuje `dist/index.html`, workflow kończy się błędem zamiast publikować inny wariant gry. Kontrolę można wykonać lokalnie:
 
 ```bash
