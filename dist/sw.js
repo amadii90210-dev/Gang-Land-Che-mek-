@@ -22,7 +22,7 @@ if (!self.define) {
   const singleRequire = (uri, parentUri) => {
     uri = new URL(uri + ".js", parentUri).href;
     return registry[uri] || (
-      
+
         new Promise(resolve => {
           if ("document" in self) {
             const script = document.createElement("script");
@@ -35,7 +35,7 @@ if (!self.define) {
             resolve();
           }
         })
-      
+
       .then(() => {
         let promise = registry[uri];
         if (!promise) {
@@ -121,6 +121,12 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
   }, {
     "url": "assets/react-vendor-BcfKvM0J.js",
     "revision": null
+  }, {
+    "url": "assets/dress-cox-avatar.png",
+    "revision": "16b18c526dc7df35563362e1a73c0aeb"
+  }, {
+    "url": "assets/kaptur-avatar.png",
+    "revision": "e0ce548c3399546339d212ebb2e5e041"
   }, {
     "url": "assets/index-DoAJ5-YJ.js",
     "revision": null
