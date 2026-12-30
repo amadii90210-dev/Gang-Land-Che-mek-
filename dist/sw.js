@@ -76,7 +76,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
    * requests for URLs in the manifest.
    * See https://goo.gl/S9QRab
    */
-  workbox.precacheAndRoute([{
+  workbox.precacheAndRoute([{"url":"assets/models/wariacik-rigged.glb","revision":"2b0d78401f444fc51efaf6d8df585123"},{"url":"assets/models/dress-cox-animated.glb","revision":"2dac5c352de9607b15386c302eceb10d"},{
     "url": "registerSW.js",
     "revision": "402b66900e731ca748771b6fc5e7a068"
   }, {
@@ -129,7 +129,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "e0ce548c3399546339d212ebb2e5e041"
   }, {
     "url": "assets/index-DoAJ5-YJ.js",
-    "revision": null
+    "revision": "c7de2f8da83e633742718689ad840623"
   }, {
     "url": "assets/index-D-HHLWKM.css",
     "revision": null
